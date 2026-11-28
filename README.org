@@ -1,12 +1,15 @@
 #+title: shin-geta-karabiner-elements
 #+author: conao3
 
-* shin-geta-karabiner-elements
+#+html: <p align="center"><img src="docs/assets/banner.png" alt="shin-geta-karabiner-elements: Karabiner-Elements settings for the Shin-Geta Japanese keyboard layout on macOS" width="880"></p>
 
-[[https://github.com/conao3/shin-geta-karabiner-elements][https://raw.githubusercontent.com/conao3/files/master/blob/headers/png/shin-geta-karabiner-elements.png]]
+#+html: <p align="center"><strong>Karabiner-Elements settings for the Shin-Geta Japanese keyboard layout on macOS</strong></p>
 
-[[https://github.com/conao3/shin-geta-karabiner-elements/blob/master/LICENSE][https://img.shields.io/github/license/conao3/shin-geta-karabiner-elements.svg?style=flat-square]]
-[[https://github.com/conao3/shin-geta-karabiner-elements/releases][https://img.shields.io/github/tag/conao3/shin-geta-karabiner-elements.svg?style=flat-square]]
+#+html: <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/shin-geta-karabiner-elements" alt="License"></a> <a href="https://github.com/conao3/shin-geta-karabiner-elements/stargazers"><img src="https://img.shields.io/github/stars/conao3/shin-geta-karabiner-elements?style=flat" alt="GitHub stars"></a></p>
+
+#+html: <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+
+#+html: <h1>shin-geta-karabiner-elements</h1>
 
 A configuration file for [[https://pqrs.org/osx/karabiner/][Karabiner-Elements]] that enables the Shin-Geta (新下駄配列) Japanese keyboard layout on macOS.
 
