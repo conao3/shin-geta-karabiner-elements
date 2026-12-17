@@ -36,6 +36,20 @@ After installation, enable the Shin-Geta rules from the Karabiner-Elements prefe
 
 Contributions are welcome. Feel free to open issues for bug reports or feature requests, and pull requests are appreciated.
 
+** Development
+
+Run =make check= with Emacs 29.4 or newer and GNU Make.  It compiles the
+Elisp with warnings treated as errors, runs Checkdoc and ERT, and compares
+the generated layouts with the two committed JSON files.  The checks use
+only Emacs built-ins and do not change your Karabiner-Elements configuration.
+
+To write a layout without the Docker build targets, run:
+
+#+begin_src sh
+emacs -Q --batch -l karabiner-rule.el \
+  --eval '(karabiner-rule-print-json shingeta-1 us)' > shingeta-layout-1.json
+#+end_src
+
 ** License
 
 #+begin_example

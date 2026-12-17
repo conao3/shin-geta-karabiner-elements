@@ -1,4 +1,4 @@
-;;; karabiner-rule.el ---                              -*- lexical-binding: t; -*-
+;;; karabiner-rule.el --- Generate Karabiner-Elements rules  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2019  Naoya Yamashita
 
@@ -20,52 +20,13 @@
 
 ;;; Commentary:
 
-;; This script run like below
-;;
-;;   $ emacs --batch -l /.make/$< --eval='(karabiner-rule-print-json shingeta-1 us)'
+;; Generate Karabiner-Elements JSON from the Shin-Geta layout tables.
+;; Use `karabiner-rule-print-json' in batch Emacs to generate a layout.
 
 ;;; Code:
 
-(prog1 "Change user-emacs-directory"
-  ;; enable debug
-  (setq debug-on-error  t
-        init-file-debug t)
-
-  ;; you can run like 'emacs -q -l ~/hoge/init.el'
-  (when load-file-name
-    (setq user-emacs-directory
-          (expand-file-name (file-name-directory load-file-name)))))
-
-(prog1 "prepare leaf"
-  (prog1 "package"
-    (custom-set-variables
-     '(package-archives '(("org"   . "https://orgmode.org/elpa/")
-                          ("melpa" . "https://melpa.org/packages/")
-                          ("gnu"   . "https://elpa.gnu.org/packages/"))))
-    (package-initialize))
-
-  (prog1 "leaf"
-    (unless (package-installed-p 'leaf)
-      (unless (assoc 'leaf package-archive-contents)
-        (package-refresh-contents))
-      (condition-case err
-          (package-install 'leaf)
-        (error
-         (package-refresh-contents)       ; renew local melpa cache if fail
-         (package-install 'leaf))))
-
-    (leaf leaf-keywords
-      :ensure t
-      :config (leaf-keywords-init)))
-
-  (prog1 "optional packages for leaf-keywords"
-    ;; optional packages if you want to use :hydra, :el-get,,,
-    (leaf hydra :ensure t)
-    (leaf el-get :ensure t
-      :custom ((el-get-git-shallow-clone  . t)))))
-
-(leaf json :require t)
-(leaf json-mode :ensure t :require t)
+(require 'json)
+(require 'js)
 
 
 ;; ref: https://github.com/tekezo/Karabiner-Elements/issues/925
@@ -101,7 +62,8 @@
     ("\"" . ((:key_code . "quote") (:modifiers . ("shift"))))
     ("<"  . ((:key_code . "comma") (:modifiers . ("shift"))))
     (">"  . ((:key_code . "period") (:modifiers . ("shift"))))
-    ("?"  . ((:key_code . "slash") (:modifiers . ("shift"))))))
+    ("?"  . ((:key_code . "slash") (:modifiers . ("shift")))))
+  "Map punctuation strings to Karabiner-Elements key event alists.")
 
 (defconst karabiner-rule-layout-us
   (cdr '(:dummy
@@ -109,9 +71,11 @@
          nil  q   w   e   r   t   y   u   i   o   p  \[  \]  \\
          nil  a   s   d   f   g   h   j   k   l  \;  \'  nil nil
          nil  z   x   c   v   b   n   m  \,  \.   /  nil nil nil))
-  "The keyboard layout of US.")
+  "The US keyboard layout.")
 
 (defun karabiner-rule-make-rule-from-table (layout tree &optional basekey)
+  "Convert LAYOUT and rule TREE into an alist of key sequences.
+Optional BASEKEY prefixes the sequences in TREE."
   (declare (indent 1))
   (let* ((lout layout)
          (key  (nth 0 tree))
@@ -119,7 +83,7 @@
          (next (nth 2 tree))
          lst)
     (if (not (= (length lout) (length rule)))
-        (error "There is no one-to-one correspondence.")
+        (error "There is no one-to-one correspondence")
       (while lout
         (let ((lkey (pop lout))
               (out  (pop rule)))
@@ -135,7 +99,8 @@
 
 (defconst karabiner-rule-description
   '((shingeta-1 . "新下駄配列 v1")
-    (coshigeta-1 . "腰下駄配列 v1")))
+    (coshigeta-1 . "腰下駄配列 v1"))
+  "Map supported rule table names to their display descriptions.")
 
 (defconst karabiner-rule-table-shingeta-1
   ;;                '(:dummy
@@ -179,7 +144,7 @@
                       nil   "-"   "ni"  "ha"  ","   "ti"  "gu"  "ba"  "ko"  "ga"  "hi"  "ge"  nil   nil
                       nil   "no"  "to"  "ka"  "nn"  "xtu" "ku"  "u"   "i"   "si"  "na"  nil   nil   nil
                       nil   "su"  "ma"  "ki"  "ru"  "tu"  "te"  "ta"  "de"  "."   "bu"  nil   nil   nil)))))
-  "Shingeta rule table")
+  "Shin-Geta rule table.")
 
 (defconst karabiner-rule-table-coshigeta-1
   ;;                '(:dummy
@@ -260,10 +225,11 @@
                       nil   "-"   "ni"  "ha"  ","   "ti"  "gu"  "ba"  "ko"  "ga"  "hi"  "ge"  nil   nil
                       nil   "no"  "to"  "ka"  "nn"  "xtu" "ku"  "u"   "i"   "si"  "na"  nil   nil   nil
                       nil   "su"  "ma"  "ki"  "ru"  "tu"  "te"  "ta"  "de"  "."   "bu"  nil   nil   nil)))))
-  "Coshigeta rule table")
+  "Coshigeta rule table.")
 
 
 (defun karabiner-rule-json-buffer ()
+  "Format the generated Karabiner-Elements JSON in the current buffer."
   (save-excursion
     (progn
       (dotimes (_ 2)
@@ -282,13 +248,16 @@
   (save-excursion (while (search-forward ":" nil t) (replace-match ": " nil t)))
   (save-excursion (while (search-forward "," nil t) (replace-match ", " nil t)))
   (delete-trailing-whitespace)
-  (let ((js-indent-level  2)
-        (indent-tabs-mode nil))
-    (json-mode)
+  (let ((js-indent-level 2)
+        (indent-tabs-mode nil)
+        (inhibit-message t))
+    (js-mode)
     (indent-region (point-min) (point-max))
     (align-regexp (point-min) (point-max) "\\(\\s-*\\):")))
 
 (defmacro karabiner-rule-print-json (var layout)
+  "Print Karabiner-Elements JSON for rule table VAR and LAYOUT.
+Pass VAR and LAYOUT as unquoted symbols."
   `(with-temp-buffer
      (let ((rule (mapcan
                   (lambda (elm)

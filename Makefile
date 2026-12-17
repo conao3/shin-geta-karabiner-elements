@@ -51,3 +51,18 @@ docker-pull:
 
 clean:
 	rm -rf el-get elpa $(DIRS)
+
+# Keep EMACS as the Docker image selector for the existing build targets.
+EMACS_BIN ?= emacs
+
+.PHONY: check
+check:
+	@set -eu; \
+	  tmp=$$(mktemp -d "$$(pwd)/.check.XXXXXX"); \
+	  trap 'rm -rf -- "$$tmp"' EXIT; \
+	  cp karabiner-rule.el tests/karabiner-rule-test.el "$$tmp/"; \
+	  "$(EMACS_BIN)" -Q --batch -L "$$tmp" \
+	    --eval '(setq byte-compile-error-on-warn t)' \
+	    -f batch-byte-compile "$$tmp/karabiner-rule.el" "$$tmp/karabiner-rule-test.el"; \
+	  "$(EMACS_BIN)" -Q --batch -L "$$tmp" \
+	    -l "$$tmp/karabiner-rule-test.elc" -f ert-run-tests-batch-and-exit
